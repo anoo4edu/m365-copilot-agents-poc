@@ -149,6 +149,9 @@ resource project 'Microsoft.CognitiveServices/accounts/projects@2025-06-01' = if
 
 resource model 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = if (deployFoundry) {
   parent: foundry
+  // The account allows only one operation at a time: creating the project and the model in parallel
+  // fails with RequestConflict ("Another operation is in progress"), so serialise them.
+  dependsOn: [ project ]
   name: modelName
   sku: { name: 'GlobalStandard', capacity: modelCapacity }
   properties: {
