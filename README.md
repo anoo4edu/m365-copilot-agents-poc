@@ -66,7 +66,7 @@ Inspect it interactively with the MCP Inspector: `npx @modelcontextprotocol/insp
 ```bash
 az login
 az deployment group create -g rg-copilot-agents-poc -f infra/main.bicep -p infra/main.parameters.json \
-  -p mcpImage=ghcr.io/<github-user>/enterprise-mcp:latest -p mcpApiKey=<secret>
+  -p mcpImage=ghcr.io/anoo4edu/enterprise-mcp:latest -p mcpApiKey=<secret>
 ```
 Or run the `ci-cd` workflow with **deploy = true**. The outputs are the MCP URL and the Foundry project endpoint.
 

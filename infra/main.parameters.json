@@ -3,7 +3,7 @@
   "contentVersion": "1.0.0.0",
   "parameters": {
     "prefix": { "value": "copilotpoc" },
-    "mcpImage": { "value": "ghcr.io/GITHUB_USER/enterprise-mcp:latest" },
+    "mcpImage": { "value": "ghcr.io/anoo4edu/enterprise-mcp:latest" },
     "serviceNowMode": { "value": "mock" },
     "modelName": { "value": "gpt-4.1-mini" },
     "modelVersion": { "value": "2025-04-14" },

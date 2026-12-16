@@ -105,3 +105,16 @@ az consumption budget create --budget-name budget-copilot-agents-poc \
   --start-date 2026-12-01 --end-date 2028-11-30
 # (alert thresholds/recipients are easiest to set in the portal or via Bicep: see infra/)
 ```
+
+### 2026-12-17 – GitHub repository + CI
+1. The user created the GitHub account **anoo4edu** and linked GitHub in claude.ai. The Claude GitHub App was installed for this repo only.
+2. Created a **public** repo: https://github.com/anoo4edu/m365-copilot-agents-poc (empty, no README/license, so the existing history could be pushed).
+3. Pushed `main` with the full history (2 commits).
+4. GitHub Actions `ci-cd` run #1: **success** in 49 s.
+   - `test` (ruff + 10 pytest) ✅
+   - `validate-infra` (bicep build + lint) ✅
+   - `image` ✅
+   - `deploy` skipped: it only runs manually with deploy = true.
+5. Container image published, **public**: `ghcr.io/anoo4edu/enterprise-mcp:latest` (plus a tag per commit SHA). Azure can pull it without registry credentials.
+6. `infra/main.parameters.json` now points to `ghcr.io/anoo4edu/enterprise-mcp:latest`.
+- Note: GitHub warns that Node.js 20-based action versions are deprecated (non-blocking). Bump checkout/setup-python/docker actions to the latest majors in a later commit.
