@@ -126,3 +126,37 @@ az consumption budget create --budget-name budget-copilot-agents-poc \
    - gpt-4.1-mini (2025-04-14) retires 2027-04-14, **before the project end (30.09.2027)** → not used.
    - **Chosen: gpt-5.4-mini (2026-03-17)**, GlobalStandard, retires 2027-09-21.
    - Because GPT-5 models don't accept `temperature`, it was removed from the Foundry agent definition.
+4. Deployment `poc-initial` (00:25–00:47): everything succeeded **except** the Foundry project, which hit **RequestConflict** ("Another operation is in progress on the resource aif-…"). The project and the model deployment were created in parallel on the same AI Services account, and the account allows only one operation at a time.
+   - Fix (commit `004383d`): `dependsOn: [ project ]` on the model deployment in `infra/main.bicep`.
+   - Note: the first Container Apps environment in the region took about 20 minutes to provision. That's normal, not an error.
+5. Re-ran as deployment `poc-initial-2` with the same API key → **Succeeded** (about 2 minutes; existing resources were unchanged).
+   The API key was generated in Cloud Shell with `openssl rand -hex 24` and never shown in chat or logs. It's stored only as Container App secret `mcp-api-key`. To read it:
+   `az containerapp secret show -g rg-copilot-agents-poc -n ca-enterprise-mcp --secret-name mcp-api-key --query value -o tsv`
+
+**Deployed resources (rg-copilot-agents-poc, Sweden Central):**
+
+| Resource | Name |
+|---|---|
+| Log Analytics | `log-copilotpoc-lj3geqlwdm22e` (30-day retention, 0.1 GB/day cap) |
+| Container Apps environment | `cae-copilotpoc-lj3geqlwdm22e` (Consumption workload profile) |
+| Container App (MCP server) | `ca-enterprise-mcp`, image `ghcr.io/anoo4edu/enterprise-mcp:latest`, 0–1 replicas |
+| AI Foundry (AI Services) | `aif-copilotpoc-lj3geqlwdm22e` (Entra ID auth only) |
+| Foundry project | `proj-it-landscape` |
+| Model deployment | `gpt-5.4-mini` (GlobalStandard, 10k TPM) |
+
+**Endpoints:**
+- MCP: `https://ca-enterprise-mcp.purpletree-86f76416.swedencentral.azurecontainerapps.io/mcp`
+- Health: `https://ca-enterprise-mcp.purpletree-86f76416.swedencentral.azurecontainerapps.io/healthz`
+- Foundry project: `https://aif-copilotpoc-lj3geqlwdm22e.services.ai.azure.com/api/projects/proj-it-landscape`
+
+**Verification (from Cloud Shell):**
+- `/healthz` → 200 `{status: ok, leanix: leanix-mock, servicenow: servicenow-mock}`
+- MCP initialize → protocol 2025-06-18. tools/list → 8 tools.
+- `assess_application_risk("WMS")` → **high (100)**, sources leanix-mock + servicenow-mock. Findings:
+  - .NET 8 past EOL (2026-11-10)
+  - SQL Server 2016 past EOL
+  - Windows Server 2016 EOL soon (2027-01-12)
+  - P1 INC0010003
+  - High-risk change CHG0030002
+  - Technical fit "inappropriate"
+- Auth: no key → **401**, wrong key → **401** ✅
