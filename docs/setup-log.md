@@ -89,6 +89,14 @@ Running log of every environment check, decision and setup step. It is the sourc
    - Alerts (actual cost): **50% (€25), 80% (€40), 100% (€50)**, sent to `a.malhotra@atsewa.com` ✅
    - The budget only sends notifications. It does not stop or reserve spend. Usage draws on the Azure credit first.
 
+### 2026-12-16 – Code built and verified (no cloud changes)
+- MCP server (Python, MCP SDK 2.3): 8 tools, mock/live/fallback backends, API-key auth, `/healthz`.
+  - 10 tests pass, run through the real MCP protocol, including the PDI-hibernation fallback and ServiceNow Table API mapping.
+  - HTTP smoke test passed: 401 without a key; `assess_application_risk("WMS")` → high, with 6 findings.
+- Foundry agent definition (azure-ai-projects 2.12): MCP tool, with approval always required for `servicenow_create_incident`.
+- Bicep builds and lints clean. The Docker image is built in CI (no Docker in the build sandbox).
+- Git: initial commit `PoC: Copilot Studio + Azure AI Foundry agents over LeanIX/ServiceNow MCP server`.
+
 CLI equivalent (for documentation / repeatability):
 ```bash
 az group create -n rg-copilot-agents-poc -l swedencentral
