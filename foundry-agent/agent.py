@@ -82,7 +82,6 @@ def deploy() -> None:
             definition=PromptAgentDefinition(
                 model=env("FOUNDRY_MODEL_DEPLOYMENT"),
                 instructions=INSTRUCTIONS,
-                temperature=0.2,
                 tools=[mcp_tool()],
             ),
             metadata={"project": "m365-copilot-agents-poc", "owner": "a.malhotra@atsewa.com"},

@@ -32,8 +32,8 @@ param serviceNowUser string = ''
 param serviceNowPassword string = ''
 
 @description('Model to deploy in Azure AI Foundry (must be available in the region as GlobalStandard)')
-param modelName string = 'gpt-4.1-mini'
-param modelVersion string = '2025-04-14'
+param modelName string = 'gpt-5.4-mini'
+param modelVersion string = '2026-03-17'
 @description('Tokens-per-minute quota in thousands (10 = 10k TPM). Keep low for cost control.')
 param modelCapacity int = 10
 

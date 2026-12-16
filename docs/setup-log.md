@@ -118,3 +118,11 @@ az consumption budget create --budget-name budget-copilot-agents-poc \
 5. Container image published, **public**: `ghcr.io/anoo4edu/enterprise-mcp:latest` (plus a tag per commit SHA). Azure can pull it without registry credentials.
 6. `infra/main.parameters.json` now points to `ghcr.io/anoo4edu/enterprise-mcp:latest`.
 - Note: GitHub warns that Node.js 20-based action versions are deprecated (non-blocking). Bump checkout/setup-python/docker actions to the latest majors in a later commit.
+
+### 2026-12-17 – Azure deployment (option A: Cloud Shell)
+1. Cloud Shell → Bash. Settings: **No storage account required** (ephemeral, €0), subscription MCPP Subscription, no VNet.
+2. Registered resource providers (free): Microsoft.App, Microsoft.OperationalInsights, Microsoft.CognitiveServices, Microsoft.CloudShell.
+3. Checked model availability in Sweden Central (`az cognitiveservices model list -l swedencentral`):
+   - gpt-4.1-mini (2025-04-14) retires 2027-04-14, **before the project end (30.09.2027)** → not used.
+   - **Chosen: gpt-5.4-mini (2026-03-17)**, GlobalStandard, retires 2027-09-21.
+   - Because GPT-5 models don't accept `temperature`, it was removed from the Foundry agent definition.
