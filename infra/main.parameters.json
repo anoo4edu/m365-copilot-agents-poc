@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "prefix": { "value": "copilotpoc" },
+    "mcpImage": { "value": "ghcr.io/GITHUB_USER/enterprise-mcp:latest" },
+    "serviceNowMode": { "value": "mock" },
+    "modelName": { "value": "gpt-4.1-mini" },
+    "modelVersion": { "value": "2025-04-14" },
+    "modelCapacity": { "value": 10 },
+    "deployFoundry": { "value": true }
+  }
+}

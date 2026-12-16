@@ -1,0 +1,99 @@
+# Setup Log – M365 Copilot / Azure AI Foundry / MCP PoC
+
+Running log of every environment check, decision and setup step. It is the source for the final documentation.
+
+---
+
+## 2026-12-16 – Environment assessment (read-only, nothing changed)
+
+### Microsoft AI Cloud Partner Program (Partner Center)
+- Package: **Partner Success Core Benefits**. The invoice of 22.05.2026 covers 22.05.2026–21.05.2027 at €801.60 net, €961.92 gross.
+- Azure credit: **USD 2,400**, "Classic benefit", expiry shown as **Jun 20**.
+- Visual Studio Enterprise IDE: 8 seats, 2 assigned, 6 free.
+- Cloud benefits:
+
+| Benefit | Licenses | Status |
+|---|---|---|
+| Microsoft 365 Business Premium (no Teams) | 15 | Redeemed |
+| Teams Enterprise | 15 | Redeemed |
+| Power BI Premium | 15 | Redeemed |
+| Project Plan 5 | 5 | Redeemed |
+| **Power Apps Premium** | 8 | **Not redeemed** |
+| **Power Automate Premium** | 8 | **Not redeemed** |
+| Entra ID P2 | 15 | Not redeemed |
+| Defender Suite / Defender for Endpoint P2 | 15 / 15 | Not redeemed |
+| Dynamics 365 Sales Ent., BC Premium, sandboxes | various | Not redeemed |
+| Dragon Copilot, Visio Plan 2, Windows 365 Ent. | 5 / 5 / 1 | Not redeemed |
+
+- **Not in the package: Microsoft 365 Copilot and Copilot Studio capacity (Copilot Credits).** Copilot Studio capacity is only included in Partner Success Expanded.
+
+### Microsoft 365 tenant (admin.cloud.microsoft)
+- Tenant / directory: **atsewa.com**, admin a.malhotra@atsewa.com.
+- Licenses in the tenant: Business Premium EEA (12/15 assigned), Teams EEA, Power BI Premium Per User, Project Plan 5, Power Automate Free, Fabric (Free), Business Central for IWs, Teams Rooms Basic, Teams Essentials.
+- **No Microsoft 365 Copilot and no Copilot Studio license in the tenant.**
+
+### Azure (portal.azure.com)
+- Subscription: **"MCPP Subscription"**, ID `69c063af-d8b6-4c1d-aec9-cc44c9da743f`, Azure Plan (MCA), role **Owner**, status Active.
+- Current cost: €0.00. The billing account summary shows €0.00 due.
+- Existing resource (leave untouched): `invoice-reader-atsewa` (Document Intelligence) in `rg-invoice-automation`, East US.
+- Open: the remaining credit balance could not be read from the portal. A budget alert is planned as a safety net.
+
+### Conclusion
+| Requirement from job description | Covered by | Cost |
+|---|---|---|
+| Copilot Studio agent | Copilot Studio **trial** or **pay-as-you-go** billing linked to the Azure subscription | €0 (trial) / a few € (PAYG) |
+| Azure AI Foundry agent | Azure subscription (credit) | ~€1–5 for model tokens |
+| MCP server (LeanIX + ServiceNow) | Azure Container Apps (consumption, free grant) | ~€0 |
+| ServiceNow | Free Personal Developer Instance | €0 |
+| LeanIX | Mock (no free instance exists) | €0 |
+| Git + DevOps | GitHub (free) + optional Azure DevOps (free tier) | €0 |
+
+---
+
+## Decisions
+- 2026-12-16: All docs, code and agent conversations in **English**.
+- 2026-12-16: The user approves every major setup step before it is done.
+- 2026-12-16: Browser: Claude in Chrome (the user's signed-in Chrome).
+
+- 2026-12-16: Approved: activate Power Apps Premium + Power Automate Premium partner benefits.
+- 2026-12-16: Approved: Copilot Studio via **free trial**.
+- 2026-12-16: ServiceNow: **Option C – real PDI with automatic mock fallback** (the PDI sleeps when idle; the demo never breaks). Built on the mock first; the user signs up at developer.servicenow.com later.
+- 2026-12-16: LeanIX: mocked (no free instance exists). The live GraphQL client is included for a real workspace.
+- 2026-12-16: Budget alert recipient stays `a.malhotra@atsewa.com`.
+- 2026-12-16: Budget alert: a budget only sends email warnings and spends nothing. Usage draws on the Azure credit first. Waiting for the user's go-ahead on the resource group.
+
+## Setup steps performed
+
+### 2026-12-16 – Power Automate Premium activation (BLOCKED)
+1. Partner Center → Benefits → Cloud services → Power Automate Premium → Activate Benefits.
+2. Activation link shown: `https://signup.microsoft.com/productkeystart` (redeem the product key there, in a private window, signed in as a.malhotra@atsewa.com).
+3. Ticked "I have verified the tenant account" (a.malhotra@atsewa.com) → clicked **Get Keys**.
+4. **Blocked by Microsoft's risk check:** error code **715-123160**, transaction ID `5253543a-570a-4405-bf4b-ab7a980400ae`. The message says that VPNs, VMs or tracking blockers can trigger it, and to retry after 24 h or contact support with the code. The automated browser session probably triggered it.
+   → Next: the user runs "Get Keys" manually, with no VPN or ad-blocker, then redeems the key at signup.microsoft.com/productkeystart. Repeat for Power Apps Premium.
+
+### 2026-12-16 – Power Apps Premium + Power Automate Premium redeemed (by user)
+- The user redeemed both benefits manually in tenant atsewa.com. ✅
+
+### 2026-12-16 – Azure resource group + budget
+1. Portal → Create a resource group:
+   - Subscription: MCPP Subscription
+   - Name: **`rg-copilot-agents-poc`**
+   - Region: **Sweden Central**
+   - Tags: none ✅
+2. Resource group → Cost Management → Budgets → Add:
+   - Name: **`budget-copilot-agents-poc`**
+   - Scope: `rg-copilot-agents-poc`
+   - Reset: Monthly
+   - Period: 12/1/2026 to 11/30/2028
+   - Amount: **€50**
+   - Alerts (actual cost): **50% (€25), 80% (€40), 100% (€50)**, sent to `a.malhotra@atsewa.com` ✅
+   - The budget only sends notifications. It does not stop or reserve spend. Usage draws on the Azure credit first.
+
+CLI equivalent (for documentation / repeatability):
+```bash
+az group create -n rg-copilot-agents-poc -l swedencentral
+az consumption budget create --budget-name budget-copilot-agents-poc \
+  --resource-group rg-copilot-agents-poc --amount 50 --category cost --time-grain monthly \
+  --start-date 2026-12-01 --end-date 2028-11-30
+# (alert thresholds/recipients are easiest to set in the portal or via Bicep: see infra/)
+```

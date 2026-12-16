@@ -1,0 +1,83 @@
+name: ci-cd
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy infrastructure + MCP server to Azure
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write   # push image to GitHub Container Registry
+  id-token: write   # OIDC login to Azure (no stored secrets)
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/enterprise-mcp
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mcp-server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip }
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: pytest -q
+
+  validate-infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: az bicep build --file infra/main.bicep --stdout > /dev/null
+      - run: az bicep lint --file infra/main.bicep
+
+  image:
+    needs: [test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: docker/build-push-action@v6
+        with:
+          context: mcp-server
+          push: true
+          tags: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }},${{ env.IMAGE }}:latest
+
+  deploy:
+    needs: [image, validate-infra]
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    runs-on: ubuntu-latest
+    environment: poc   # add a required reviewer on this environment for a manual approval gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy Bicep
+        id: deploy
+        run: |
+          out=$(az deployment group create -g rg-copilot-agents-poc -f infra/main.bicep \
+            -p infra/main.parameters.json \
+            -p mcpImage=${{ env.IMAGE }}:${{ needs.image.outputs.tag }} \
+            -p mcpApiKey='${{ secrets.MCP_API_KEY }}' \
+            --query properties.outputs -o json)
+          echo "mcp_url=$(echo "$out" | jq -r .mcpUrl.value)" >> "$GITHUB_OUTPUT"
+      - name: Smoke test
+        run: |
+          pip install httpx
+          python mcp-server/scripts/smoke_test.py "${{ steps.deploy.outputs.mcp_url }}" '${{ secrets.MCP_API_KEY }}'

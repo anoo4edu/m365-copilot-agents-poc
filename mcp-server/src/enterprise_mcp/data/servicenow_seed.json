@@ -1,0 +1,20 @@
+{
+  "_comment": "Demo ITSM data for 'Contoso Manufacturing AG' (fictional), shaped like ServiceNow incident / change_request records. Dates are offsets in days from today so the data always looks current.",
+  "incidents": [
+    {"number": "INC0010001", "short_description": "Customer Portal login slow (>10s) for EU customers", "cmdb_ci": "Customer Portal", "priority": "2", "state": "In Progress", "assignment_group": "Digital Sales Ops", "opened_days_ago": 2, "category": "Performance"},
+    {"number": "INC0010002", "short_description": "Portal: Node.js security advisory - outdated runtime flagged by scanner", "cmdb_ci": "Customer Portal", "priority": "2", "state": "New", "assignment_group": "Security Operations", "opened_days_ago": 6, "category": "Security"},
+    {"number": "INC0010003", "short_description": "WMS picking lists not printing in Linz warehouse", "cmdb_ci": "Warehouse Management System", "priority": "1", "state": "In Progress", "assignment_group": "Logistics IT", "opened_days_ago": 0, "category": "Software"},
+    {"number": "INC0010004", "short_description": "WMS database backup job failed (SQL Server 2016)", "cmdb_ci": "Warehouse Management System", "priority": "3", "state": "On Hold", "assignment_group": "Database Team", "opened_days_ago": 9, "category": "Database"},
+    {"number": "INC0010005", "short_description": "Month-end closing: FI posting run aborted", "cmdb_ci": "SAP ECC Finance", "priority": "1", "state": "Resolved", "assignment_group": "SAP Basis", "opened_days_ago": 15, "category": "Software"},
+    {"number": "INC0010006", "short_description": "SAP ECC: Windows Server 2016 host patch level outdated", "cmdb_ci": "SAP ECC Finance", "priority": "3", "state": "New", "assignment_group": "Windows Server Team", "opened_days_ago": 4, "category": "Security"},
+    {"number": "INC0010007", "short_description": "Legacy Order Entry crashes on orders with >200 lines", "cmdb_ci": "Legacy Order Entry", "priority": "2", "state": "In Progress", "assignment_group": "Digital Sales Ops", "opened_days_ago": 3, "category": "Software"},
+    {"number": "INC0010008", "short_description": "Field Service App: offline sync delay", "cmdb_ci": "Field Service App", "priority": "4", "state": "New", "assignment_group": "Service IT", "opened_days_ago": 1, "category": "Software"},
+    {"number": "INC0010009", "short_description": "HR Self-Service SSO error for new joiners", "cmdb_ci": "HR Self-Service", "priority": "3", "state": "Closed", "assignment_group": "Identity Team", "opened_days_ago": 30, "category": "Access"}
+  ],
+  "changes": [
+    {"number": "CHG0030001", "short_description": "Upgrade Customer Portal runtime Node.js 18 -> 22", "cmdb_ci": "Customer Portal", "type": "Normal", "state": "Scheduled", "risk": "Moderate", "start_in_days": 10, "assignment_group": "Digital Sales Ops"},
+    {"number": "CHG0030002", "short_description": "Migrate WMS database SQL Server 2016 -> Azure SQL Managed Instance", "cmdb_ci": "Warehouse Management System", "type": "Normal", "state": "Assess", "risk": "High", "start_in_days": 45, "assignment_group": "Database Team"},
+    {"number": "CHG0030003", "short_description": "Cut-over: move remaining order flows from LOE to Order Management Platform", "cmdb_ci": "Order Management Platform", "type": "Normal", "state": "Authorize", "risk": "High", "start_in_days": 21, "assignment_group": "Digital Sales Ops"},
+    {"number": "CHG0030004", "short_description": "Monthly Windows patching - SAP ECC hosts", "cmdb_ci": "SAP ECC Finance", "type": "Standard", "state": "Scheduled", "risk": "Low", "start_in_days": 5, "assignment_group": "Windows Server Team"}
+  ]
+}

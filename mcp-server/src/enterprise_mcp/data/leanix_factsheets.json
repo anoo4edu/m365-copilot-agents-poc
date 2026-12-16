@@ -1,0 +1,88 @@
+{
+  "_comment": "Demo data for 'Contoso Manufacturing AG' (fictional). Shaped like SAP LeanIX fact sheets (Application, ITComponent). Technology EOL dates are the vendors' real published dates.",
+  "itComponents": [
+    {"id": "ITC-001", "name": "SAP ECC 6.0", "category": "Software", "vendor": "SAP", "endOfLife": "2027-12-31"},
+    {"id": "ITC-002", "name": "Oracle Database 19c", "category": "Database", "vendor": "Oracle", "endOfLife": "2029-12-31"},
+    {"id": "ITC-003", "name": "Windows Server 2016", "category": "Operating System", "vendor": "Microsoft", "endOfLife": "2027-01-12"},
+    {"id": "ITC-004", "name": "Angular 16", "category": "Framework", "vendor": "Google", "endOfLife": "2024-11-08"},
+    {"id": "ITC-005", "name": "Node.js 18", "category": "Runtime", "vendor": "OpenJS Foundation", "endOfLife": "2025-04-30"},
+    {"id": "ITC-006", "name": "PostgreSQL 13", "category": "Database", "vendor": "PostgreSQL Global Development Group", "endOfLife": "2025-11-13"},
+    {"id": "ITC-007", "name": ".NET 8", "category": "Runtime", "vendor": "Microsoft", "endOfLife": "2026-11-10"},
+    {"id": "ITC-008", "name": "SQL Server 2016", "category": "Database", "vendor": "Microsoft", "endOfLife": "2026-07-14"},
+    {"id": "ITC-009", "name": ".NET 6", "category": "Runtime", "vendor": "Microsoft", "endOfLife": "2024-11-12"},
+    {"id": "ITC-010", "name": ".NET 10", "category": "Runtime", "vendor": "Microsoft", "endOfLife": "2028-11-14"},
+    {"id": "ITC-011", "name": "PostgreSQL 16", "category": "Database", "vendor": "PostgreSQL Global Development Group", "endOfLife": "2028-11-09"},
+    {"id": "ITC-012", "name": "Azure Kubernetes Service", "category": "Platform", "vendor": "Microsoft", "endOfLife": null},
+    {"id": "ITC-013", "name": "SAP SuccessFactors", "category": "SaaS", "vendor": "SAP", "endOfLife": null},
+    {"id": "ITC-014", "name": "Microsoft Fabric", "category": "Platform", "vendor": "Microsoft", "endOfLife": null},
+    {"id": "ITC-015", "name": "Node.js 22", "category": "Runtime", "vendor": "OpenJS Foundation", "endOfLife": "2027-04-30"},
+    {"id": "ITC-016", "name": "Red Hat Enterprise Linux 9", "category": "Operating System", "vendor": "Red Hat", "endOfLife": "2032-05-31"},
+    {"id": "ITC-017", "name": "Windows Server 2022", "category": "Operating System", "vendor": "Microsoft", "endOfLife": "2031-10-14"}
+  ],
+  "applications": [
+    {
+      "id": "APP-001", "name": "SAP ECC Finance", "alias": "FI/CO",
+      "description": "Core financial accounting and controlling (general ledger, AP/AR, cost centers).",
+      "lifecycle": "active", "businessCriticality": "missionCritical", "functionalFit": "appropriate", "technicalFit": "inappropriate",
+      "owner": "Julia Berger (Finance IT)", "businessCapabilities": ["Financial Accounting", "Controlling"],
+      "itComponents": ["ITC-001", "ITC-002", "ITC-003"], "interfacesTo": ["APP-007", "APP-006", "APP-005"],
+      "successor": null, "hosting": "On-premises (Vienna DC)"
+    },
+    {
+      "id": "APP-002", "name": "Customer Portal", "alias": "portal.contoso.example",
+      "description": "B2B self-service portal for order tracking, invoices and support tickets.",
+      "lifecycle": "active", "businessCriticality": "businessCritical", "functionalFit": "appropriate", "technicalFit": "unreasonable",
+      "owner": "Markus Huber (Digital Sales)", "businessCapabilities": ["Customer Self-Service", "Order Tracking"],
+      "itComponents": ["ITC-004", "ITC-005", "ITC-006"], "interfacesTo": ["APP-006", "APP-001"],
+      "successor": null, "hosting": "Azure (West Europe)"
+    },
+    {
+      "id": "APP-003", "name": "Warehouse Management System", "alias": "WMS",
+      "description": "Stock, picking and shipping for the three European warehouses.",
+      "lifecycle": "active", "businessCriticality": "missionCritical", "functionalFit": "appropriate", "technicalFit": "inappropriate",
+      "owner": "Stefan Gruber (Logistics IT)", "businessCapabilities": ["Warehouse Management", "Shipping"],
+      "itComponents": ["ITC-007", "ITC-008", "ITC-003"], "interfacesTo": ["APP-006", "APP-001"],
+      "successor": null, "hosting": "On-premises (Linz DC)"
+    },
+    {
+      "id": "APP-004", "name": "HR Self-Service", "alias": "SuccessFactors",
+      "description": "Employee self-service, leave requests and performance reviews.",
+      "lifecycle": "active", "businessCriticality": "administrativeService", "functionalFit": "perfect", "technicalFit": "fullyAppropriate",
+      "owner": "Anna Leitner (HR IT)", "businessCapabilities": ["Human Resources"],
+      "itComponents": ["ITC-013"], "interfacesTo": ["APP-001"],
+      "successor": null, "hosting": "SaaS"
+    },
+    {
+      "id": "APP-005", "name": "Legacy Order Entry", "alias": "LOE",
+      "description": "Old order capture system. Being replaced by the Order Management Platform.",
+      "lifecycle": "phaseOut", "businessCriticality": "businessCritical", "functionalFit": "insufficient", "technicalFit": "unreasonable",
+      "owner": "Markus Huber (Digital Sales)", "businessCapabilities": ["Order Management"],
+      "itComponents": ["ITC-009", "ITC-008", "ITC-003"], "interfacesTo": ["APP-001"],
+      "successor": "APP-006", "hosting": "On-premises (Vienna DC)", "lifecycleEnd": "2027-06-30"
+    },
+    {
+      "id": "APP-006", "name": "Order Management Platform", "alias": "OMP",
+      "description": "New cloud-native order management. Replaces Legacy Order Entry.",
+      "lifecycle": "phaseIn", "businessCriticality": "businessCritical", "functionalFit": "appropriate", "technicalFit": "fullyAppropriate",
+      "owner": "Markus Huber (Digital Sales)", "businessCapabilities": ["Order Management"],
+      "itComponents": ["ITC-010", "ITC-011", "ITC-012"], "interfacesTo": ["APP-001", "APP-003", "APP-007"],
+      "successor": null, "hosting": "Azure (Sweden Central)"
+    },
+    {
+      "id": "APP-007", "name": "Enterprise Data Warehouse", "alias": "EDW",
+      "description": "Group reporting and analytics on Microsoft Fabric.",
+      "lifecycle": "active", "businessCriticality": "businessOperational", "functionalFit": "appropriate", "technicalFit": "fullyAppropriate",
+      "owner": "Lukas Wimmer (Data & Analytics)", "businessCapabilities": ["Reporting & Analytics"],
+      "itComponents": ["ITC-014"], "interfacesTo": [],
+      "successor": null, "hosting": "Azure (SaaS)"
+    },
+    {
+      "id": "APP-008", "name": "Field Service App", "alias": "FSA",
+      "description": "Mobile app for service technicians (work orders, spare parts).",
+      "lifecycle": "active", "businessCriticality": "businessOperational", "functionalFit": "appropriate", "technicalFit": "appropriate",
+      "owner": "Eva Bauer (Service IT)", "businessCapabilities": ["Field Service"],
+      "itComponents": ["ITC-015", "ITC-016", "ITC-017"], "interfacesTo": ["APP-003"],
+      "successor": null, "hosting": "Azure (West Europe)"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+# Azure DevOps equivalent of .github/workflows/ci-cd.yml
+# Prereqs: service connection "sc-azure-poc" (workload identity federation) to the MCPP subscription,
+#          variable group "poc-secrets" with MCP_API_KEY (secret) and GHCR_USER / GHCR_TOKEN.
+
+trigger:
+  branches: { include: [main] }
+pr:
+  branches: { include: [main] }
+
+variables:
+  - group: poc-secrets
+  - name: image
+    value: ghcr.io/$(GHCR_USER)/enterprise-mcp
+  - name: tag
+    value: $(Build.SourceVersion)
+
+stages:
+  - stage: Build
+    jobs:
+      - job: test
+        pool: { vmImage: ubuntu-latest }
+        steps:
+          - task: UsePythonVersion@0
+            inputs: { versionSpec: '3.12' }
+          - script: |
+              cd mcp-server
+              pip install -e ".[dev]"
+              ruff check src tests
+              pytest -q --junitxml=test-results.xml
+            displayName: Lint + unit tests
+          - task: PublishTestResults@2
+            condition: always()
+            inputs: { testResultsFiles: mcp-server/test-results.xml }
+          - task: AzureCLI@2
+            displayName: Validate Bicep
+            inputs:
+              azureSubscription: sc-azure-poc
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: az bicep build --file infra/main.bicep --stdout > /dev/null
+
+      - job: image
+        dependsOn: test
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        pool: { vmImage: ubuntu-latest }
+        steps:
+          - script: |
+              echo "$(GHCR_TOKEN)" | docker login ghcr.io -u $(GHCR_USER) --password-stdin
+              docker build -t $(image):$(tag) -t $(image):latest mcp-server
+              docker push --all-tags $(image)
+            displayName: Build + push MCP image
+
+  - stage: Deploy
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: poc
+        environment: poc   # add an approval check on this environment
+        pool: { vmImage: ubuntu-latest }
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: AzureCLI@2
+                  displayName: Deploy Bicep + smoke test
+                  inputs:
+                    azureSubscription: sc-azure-poc
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      url=$(az deployment group create -g rg-copilot-agents-poc -f infra/main.bicep \
+                        -p infra/main.parameters.json -p mcpImage=$(image):$(tag) -p mcpApiKey='$(MCP_API_KEY)' \
+                        --query properties.outputs.mcpUrl.value -o tsv)
+                      pip install httpx
+                      python mcp-server/scripts/smoke_test.py "$url" '$(MCP_API_KEY)'
