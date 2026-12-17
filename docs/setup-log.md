@@ -160,3 +160,23 @@ az consumption budget create --budget-name budget-copilot-agents-poc \
   - High-risk change CHG0030002
   - Technical fit "inappropriate"
 - Auth: no key → **401**, wrong key → **401** ✅
+
+### 2026-12-17 – Foundry agent setup and test
+Script: `foundry-agent/setup_foundry_agent.sh`, run in Cloud Shell.
+1. **Role assignment:** `Foundry User` for a.malhotra@atsewa.com (object id 2ca08074-…) at **project scope** `proj-it-landscape`.
+   - Lesson learned: the old name "Azure AI User" no longer exists ("Role 'Azure AI User' doesn't exist"); Microsoft renamed it **Foundry User**. The first script version hid this error. It's fixed in commit `8362e06`.
+   - Owner on the subscription is **not** enough: it has no data actions, so it fails with `.../agents/write` denied.
+   - The new role took about 2–3 minutes to propagate. The script retries.
+2. **Project connection** `enterprise-mcp-key`: category **CustomKeys**, target = MCP URL, key `x-api-key`. Created via ARM (`az rest PUT .../projects/proj-it-landscape/connections/enterprise-mcp-key?api-version=2025-06-01`). The key value was read from the Container App secret and never printed.
+3. **Agent deployed:** `it-landscape-advisor` **version 1**. Model gpt-5.4-mini. One MCP tool (`enterprise_it`) using the project connection. Read tools need no approval; `servicenow_create_incident` **always** requires approval.
+
+**Tests (Cloud Shell):**
+- `agent.py ask "Is the Warehouse Management System at risk?"`
+  - The agent called `assess_application_risk` via MCP and answered "high risk, 100/100".
+  - It cited LeanIX and ServiceNow, named the EOL components, INC0010003 and CHG0030002, and owner Stefan Gruber.
+  - It gave 3 next steps. ✅
+- `agent.py chat` → "Create an incident: Customer Portal invoice page returns error 500 … urgency 1, impact 2":
+  1. The agent first showed a **draft and asked for confirmation**. This is instruction-level human in the loop. ✅
+  2. After "yes", Foundry raised an **mcp_approval_request** with the exact arguments, and the CLI asked "Approve? [y/N]". This is platform-level human in the loop. ✅
+  3. After approval: **INC0010010** created (mock), priority "2 – High", state New, Service Desk. ✅
+- Minor: the agent repeated "please confirm" twice in the draft. This is cosmetic; an instruction tweak can fix it later.
