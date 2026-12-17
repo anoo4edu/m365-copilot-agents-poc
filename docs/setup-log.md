@@ -180,3 +180,17 @@ Script: `foundry-agent/setup_foundry_agent.sh`, run in Cloud Shell.
   2. After "yes", Foundry raised an **mcp_approval_request** with the exact arguments, and the CLI asked "Approve? [y/N]". This is platform-level human in the loop. ✅
   3. After approval: **INC0010010** created (mock), priority "2 – High", state New, Service Desk. ✅
 - Minor: the agent repeated "please confirm" twice in the draft. This is cosmetic; an instruction tweak can fix it later.
+
+### 2026-12-17 – Copilot Studio account check (read-only)
+- copilotstudio.microsoft.com opens as **a.malhotra@atsewa.com** (work account, tenant atsewa.com, tenant id 5a4f42a6-…).
+- Environment: **atsewa.com (default)**, id `Default-5a4f42a6-1e61-4b56-920b-a5adf5a6f91f`. Dataverse: `org1bc566d8.crm4.dynamics.com`. Geo: **EU**. Type: Prod (default environment).
+- Power Platform admin center → Licensing → **Copilot Studio**:
+  - **0 Copilot Credits** (prepaid capacity 0)
+  - **0 billing plans** (no pay-as-you-go)
+  - Banner: "To use agents … set up a billing plan".
+- M365 admin → Licenses:
+  - **No Copilot Studio license and no trial** assigned.
+  - Power Apps Premium 2/8 and Power Automate Premium 2/8 assigned. Business Premium 11/15.
+- Licensing facts (Microsoft Learn / licensing guide):
+  - Free trial: build and test in the test pane, **cannot publish**. 30 days, extendable by 30. Agents keep working up to 90 days after expiry.
+  - Pay-as-you-go: billing plan per environment, linked to an Azure subscription and resource group, **$0.01 per Copilot Credit**, billed monthly in arrears. Publishing to Teams works. Makers need the Copilot Studio Author role.
